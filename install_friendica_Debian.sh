@@ -448,7 +448,6 @@ fi
 ok "Friendica-Addons liegen in $ADDON_DIR (Version: ${FRIENDICA_VERSION})."
 
 # .htaccess sicherstellen: von Friendica mitgelieferte .htaccess-dist verwenden
-# (keinen eigenen Inhalt erzeugen), sonst 404 bei hübschen URLs wie /install
 if [ ! -f "$FRIENDICA_DIR/.htaccess" ]; then
     if [ -f "$FRIENDICA_DIR/.htaccess-dist" ]; then
         cp "$FRIENDICA_DIR/.htaccess-dist" "$FRIENDICA_DIR/.htaccess"
