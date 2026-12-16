@@ -254,7 +254,7 @@ ${LOG_FILE} {
 }
 EOF
 cat > /etc/cron.d/friendica <<'EOF'
-*/5 * * * * www-data cd /var/www/html/friendica && /usr/bin/php bin/console.php worker start >> /home/friendica_worker.log 2>&1
+*/5 * * * * www-data cd /var/www/html/friendica && /usr/bin/php bin/console.php worker start
 EOF
 systemctl enable cron >>"$LOG_FILE" 2>&1
 systemctl restart cron >>"$LOG_FILE" 2>&1 || systemctl restart crond >>"$LOG_FILE" 2>&1 || true
