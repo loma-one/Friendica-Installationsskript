@@ -1,6 +1,6 @@
 #!/bin/bash
 #
-# install4.sh – Komplettinstallation Friendica auf Debian stable (inkl. Härtung)
+#   Komplettinstallation Friendica auf Debian stable (inkl. Härtung)
 #   Phase 1: Systembasis (Domain, PHP+Deps, Apache2, MariaDB, Redis lokal,
 #            DB+User, Erreichbarkeitstests, VHost, Backups/Logrotate/Worker-Cron)
 #   Phase 2: Friendica + Addons klonen, Composer, Rechte, .htaccess
@@ -82,7 +82,7 @@ PKGS=(
     "php${PHP_VERSION}-opcache" "php${PHP_VERSION}-apcu"
     "libapache2-mod-php${PHP_VERSION}"
     apache2 mariadb-server mariadb-client
-    git curl wget unzip
+    git curl wget unzip cron
 )
 for p in "${PKGS[@]}"; do install_pkg "$p"; done
 for p in "php${PHP_VERSION}-imagick" "php${PHP_VERSION}-redis"; do
@@ -254,8 +254,11 @@ ${LOG_FILE} {
 }
 EOF
 cat > /etc/cron.d/friendica <<'EOF'
-*/5 * * * * www-data cd /var/www/html/friendica && /usr/bin/php bin/worker.php >> /home/friendica_worker.log 2>&1
+*/5 * * * * www-data cd /var/www/html/friendica && /usr/bin/php bin/console.php worker start >> /home/friendica_worker.log 2>&1
 EOF
+systemctl enable cron >>"$LOG_FILE" 2>&1
+systemctl restart cron >>"$LOG_FILE" 2>&1 || systemctl restart crond >>"$LOG_FILE" 2>&1 || true
+systemctl is-active --quiet cron && ok "cron läuft." || err "cron-Dienst nicht aktiv!"
 ok "Backups (täglich 02:30, 14 Tage), Logrotate und Worker-Cron (alle 5 Min.) eingerichtet."
 
 # --- Apache-VHost für Friendica (nach den Tests, DocumentRoot existiert dann durch manuelle Installation) ---
